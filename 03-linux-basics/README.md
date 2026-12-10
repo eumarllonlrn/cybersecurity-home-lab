@@ -57,3 +57,52 @@ Example: `600` = owner `6` (4 + 2 = read + write) · group `0` · others `0`
 - `~/.bash_history` is `-rw-------` (600): the command history is private.
 - **Others** are the other user accounts on the same machine. If an attacker gains access through a different account, files with open permissions can be read, or even changed.
 - **Principle of least privilege:** give only the minimum permissions needed. Looking for files with weak permissions is a common step for attackers, so defenders must know how to read and fix them.
+
+## Fedora lab: users, groups, and file permissions
+
+After migrating my lab to Fedora, I practiced identifying my user and
+groups and changing permissions on a test file.
+
+### Identifying my user and groups
+
+```bash
+whoami
+id
+```
+
+`whoami` returned `eumarllonlrn`. The `id` output showed that both my user
+ID and primary group ID were `1000`. It also showed `wheel` as a
+supplementary group.
+
+### Testing file permissions
+
+```bash
+mkdir -p ~/lab-linux
+cd ~/lab-linux
+touch permissoes-teste.txt
+
+ls -l permissoes-teste.txt
+
+chmod 600 permissoes-teste.txt
+ls -l permissoes-teste.txt
+
+chmod 700 permissoes-teste.txt
+ls -l permissoes-teste.txt
+```
+
+| Step | Mode | Permission bits | Owner | Group | Others |
+| --- | --- | --- | --- | --- | --- |
+| Initial state | `644` | `-rw-r--r--` | Read, write | Read | Read |
+| After `chmod 600` | `600` | `-rw-------` | Read, write | None | None |
+| After `chmod 700` | `700` | `-rwx------` | Read, write, execute | None | None |
+
+### What I learned
+
+- Each digit applies to a different role: owner, group, and others.
+- Read is `4`, write is `2`, and execute is `1`. That makes `6` read
+  plus write, and `7` read plus write plus execute.
+- Changing from `644` to `600` removed read access for the group and
+  others while preserving the owner's read and write permissions.
+- Changing from `600` to `700` added execute permission for the owner
+  only. The file was still empty.
+- I used `ls -l` to verify each change.
